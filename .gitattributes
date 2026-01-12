@@ -1,0 +1,54 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Source code
+*.py text diff=python
+*.js text
+*.html text diff=html
+*.css text diff=css
+*.json text
+
+# Documentation
+*.md text diff=markdown
+*.txt text
+*.yml text
+*.yaml text
+
+# Docker
+Dockerfile text
+
+# Config files
+*.ini text
+*.cfg text
+*.conf text
+.env text
+.gitignore text
+
+# Images (binary)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+
+# Database (binary)
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
+
+# Archives (binary)
+*.zip binary
+*.tar binary
+*.gz binary
+
+# Python compiled files
+*.pyc binary
+*.pyo binary
+*.pyd binary
+
+# Virtual environment - ignore diffs
+venv/** -diff
+
+# Uploads - treat as binary
+uploads/** binary

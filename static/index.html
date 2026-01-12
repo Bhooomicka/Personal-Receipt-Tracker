@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Expenses</title>
+    <link rel="stylesheet" href="/static/style.css?v=3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="notion-page">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="icon">🧾</div>
+            <h1 class="page-title">Personal Expenses</h1>
+        </header>
+
+        <!-- Dashboard Callout -->
+        <section class="callout-block">
+            <div class="callout-icon">📊</div>
+            <div class="callout-content">
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <span class="stat-label">Daily</span>
+                        <span class="stat-val" id="statDaily">$0.00</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Weekly</span>
+                        <span class="stat-val" id="statWeekly">$0.00</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Monthly</span>
+                        <span class="stat-val" id="statMonthly">$0.00</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Yearly</span>
+                        <span class="stat-val" id="statAnnual">$0.00</span>
+                    </div>
+                </div>
+            </div>
+            <button id="resetBtn" class="text-btn-danger">Clear History</button>
+        </section>
+
+        <hr class="divider">
+
+        <!-- New Entry Section -->
+        <section class="block-section">
+            <h2 class="section-title">New Entry</h2>
+
+            <!-- Upload Area -->
+            <div class="upload-area" id="uploadArea">
+                <span class="upload-icon">📎</span>
+                <span class="upload-text">Click to upload receipt image</span>
+                <input type="file" id="receiptInput" accept=".jpg,.jpeg,.png">
+            </div>
+
+            <div id="loading" class="hidden">
+                <div class="spinner"></div> Processing...
+            </div>
+
+            <!-- Editable Form -->
+            <div class="editor-form">
+                <div class="property-row">
+                    <div class="prop-name">🛍️ Vendor</div>
+                    <input type="text" id="inputVendor" class="prop-input" placeholder="e.g. Starbucks">
+                </div>
+                <div class="property-row">
+                    <div class="prop-name">💵 Amount</div>
+                    <input type="number" step="0.01" id="inputTotal" class="prop-input" placeholder="0.00">
+                </div>
+                <div class="property-row">
+                    <div class="prop-name">📅 Date</div>
+                    <input type="text" id="inputDate" class="prop-input" placeholder="YYYY-MM-DD">
+                </div>
+
+                <div class="form-actions">
+                    <button id="saveBtn" class="primary-btn">Save to Database</button>
+                    <button id="clearFormBtn" class="secondary-btn">Clear</button>
+                </div>
+            </div>
+
+            <details class="raw-toggle">
+                <summary>View Raw OCR Text</summary>
+                <div class="raw-text-box" id="resRawText"></div>
+            </details>
+        </section>
+
+        <hr class="divider">
+
+        <!-- Weekly Overview - Horizontal -->
+        <section class="block-section">
+            <h2 class="section-title">📅 This Week</h2>
+            <div class="week-grid" id="weekGrid"></div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- Financial Analysis -->
+        <section class="block-section">
+            <h2 class="section-title">📈 Financial Analysis</h2>
+            <div class="analysis-grid">
+                <div class="analysis-card">
+                    <span class="analysis-label">Daily Avg (This Month)</span>
+                    <span class="analysis-value" id="dailyAvg">$0.00</span>
+                </div>
+                <div class="analysis-card">
+                    <span class="analysis-label">Total Transactions</span>
+                    <span class="analysis-value" id="totalTx">0</span>
+                </div>
+                <div class="analysis-card highlight">
+                    <span class="analysis-label">Biggest Expense</span>
+                    <span class="analysis-value" id="highestExpense">-</span>
+                    <span class="analysis-sub" id="highestExpenseMeta"></span>
+                </div>
+            </div>
+
+            <h3 class="subsection-title">🏪 Top Vendors</h3>
+            <div class="vendor-list" id="topVendors"></div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- Calendar Section -->
+        <section class="block-section">
+            <h2 class="section-title">📆 Calendar View</h2>
+            <div class="calendar-container">
+                <div class="calendar-nav">
+                    <button id="prevMonth" class="nav-btn">◀</button>
+                    <span id="calendarTitle" class="calendar-title">January 2026</span>
+                    <button id="nextMonth" class="nav-btn">▶</button>
+                </div>
+                <div class="calendar-header" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px;">
+                    <span style="text-align: center; font-size: 11px; color: #888; text-transform: uppercase; font-weight: 600; padding: 8px 0;">S</span>
+                    <span style="text-align: center; font-size: 11px; color: #888; text-transform: uppercase; font-weight: 600; padding: 8px 0;">M</span>
+                    <span style="text-align: center; font-size: 11px; color: #888; text-transform: uppercase; font-weight: 600; padding: 8px 0;">T</span>
+                    <span style="text-align: center; font-size: 11px; color: #888; text-transform: uppercase; font-weight: 600; padding: 8px 0;">W</span>
+                    <span style="text-align: center; font-size: 11px; color: #888; text-transform: uppercase; font-weight: 600; padding: 8px 0;">T</span>
+                    <span style="text-align: center; font-size: 11px; color: #888; text-transform: uppercase; font-weight: 600; padding: 8px 0;">F</span>
+                    <span style="text-align: center; font-size: 11px; color: #888; text-transform: uppercase; font-weight: 600; padding: 8px 0;">S</span>
+                </div>
+                <div class="calendar-grid" id="calendarGrid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;"></div>
+            </div>
+            <div class="day-detail" id="dayDetail">
+                <div class="day-detail-header">
+                    <span id="selectedDateTitle">Select a date</span>
+                    <span id="selectedDateTotal" class="day-total"></span>
+                </div>
+                <div class="day-expenses" id="dayExpenses">
+                    <div class="history-empty">Click on a date to see expenses</div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- Yearly Overview - iOS Style -->
+        <section class="block-section">
+            <h2 class="section-title" id="yearTitle" style="color: #eb5757; font-size: 28px; font-weight: 700;">2026</h2>
+            <div class="year-nav">
+                <button id="prevYear" class="nav-btn">◀</button>
+                <button id="nextYear" class="nav-btn">▶</button>
+            </div>
+            <div id="monthsRow" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;"></div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- Recent Transactions -->
+        <section class="block-section">
+            <h2 class="section-title">🧾 Recent Transactions</h2>
+            <div class="history-table" id="historyTable"></div>
+        </section>
+
+    </div>
+    <script src="/static/script.js"></script>
+</body>
+</html>
